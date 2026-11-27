@@ -141,6 +141,7 @@ python -m tools.simulate --output outputs/demo_60s   --duration 60 --events-only
 - `tools.infer` 在 GPU 上完成单样本 6 步推理，输出 8×3 控制点；
 - `tools.train` 用两条示例窗口完成 1 步续训，冻结 VAE／视频专家；
 - `tools.build_dynamics` 从源码重编译 SO3／电机驱动；
+- `tools.collect` 跑 3 个计划，`window_002` 生成可通过 17 帧契约加载的 clip；前两个计划按原记录不可行；
 - `tools.simulate` 完成 1.2 秒闭环回放并写出视频，平均跟踪误差 0.013 m；
 - 一分钟视频为 60.000 秒、960×310、H.264，SHA-256 与原始记录一致。
 

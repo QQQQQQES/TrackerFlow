@@ -27,5 +27,6 @@
   "target_source": "causal truth",
   "teacher_future_known": true,
   "steps": 200,
-  "lr": 1e-05
+  "lr": 1e-05,
+  "parent_export_path": "assets/weights/training_parent.pt"
 }

@@ -1,5 +1,5 @@
 {
-  "checkpoint": "runs/pilot24_train_closedloop_74GQIi/student.pt",
+  "checkpoint": "workspace://runs/pilot24_train_closedloop_74GQIi/student.pt",
   "device": "NVIDIA GeForce RTX 4070",
   "preprocess_median_ms": 0.05471601616591215,
   "model_kind": "reference_history",
@@ -31,5 +31,6 @@
     "p50_ms": 56.93008750677109,
     "p95_ms": 58.88682794175111
   },
-  "scope": "One input, batch1, BF16 autocast, eager PyTorch, GPU timings synchronized; no closed-loop quality claim for reduced steps."
+  "scope": "One input, batch1, BF16 autocast, eager PyTorch, GPU timings synchronized; no closed-loop quality claim for reduced steps.",
+  "checkpoint_note": "legacy single-input latency probe; the 60 s demo uses weights/student.pt"
 }
