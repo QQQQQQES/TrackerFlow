@@ -1,0 +1,194 @@
+[
+  {
+    "source": "route1",
+    "anchor": 0.65,
+    "speed": 0.0,
+    "gap": 3.0,
+    "motion": "straight",
+    "rerun_of": "window_000"
+  },
+  {
+    "source": "route1",
+    "anchor": 0.75,
+    "speed": 1.5,
+    "gap": 3.0,
+    "motion": "left10",
+    "rerun_of": "window_001"
+  },
+  {
+    "source": "route1",
+    "anchor": 0.8,
+    "speed": 3.0,
+    "gap": 3.0,
+    "motion": "right10",
+    "rerun_of": "window_002"
+  },
+  {
+    "source": "route1",
+    "anchor": 1.9000000000000001,
+    "speed": 0.0,
+    "gap": 4.5,
+    "motion": "straight",
+    "rerun_of": "window_006"
+  },
+  {
+    "source": "route3",
+    "anchor": 0.55,
+    "speed": 0.0,
+    "gap": 7.0,
+    "motion": "straight",
+    "rerun_of": "window_012"
+  },
+  {
+    "source": "route1",
+    "anchor": 0.9500000000000001,
+    "speed": 0.0,
+    "gap": 3.0,
+    "motion": "straight",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 2.2,
+    "speed": 1.5,
+    "gap": 11.0,
+    "motion": "straight",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 1.55,
+    "speed": 3.0,
+    "gap": 7.0,
+    "motion": "straight",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 0.65,
+    "speed": 4.0,
+    "gap": 4.5,
+    "motion": "straight",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 2.0,
+    "speed": 5.0,
+    "gap": 3.0,
+    "motion": "straight",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 0.8,
+    "speed": 0.0,
+    "gap": 11.0,
+    "motion": "left10",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 1.9000000000000001,
+    "speed": 1.5,
+    "gap": 7.0,
+    "motion": "left10",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 1.4000000000000001,
+    "speed": 3.0,
+    "gap": 4.5,
+    "motion": "left10",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 2.35,
+    "speed": 4.0,
+    "gap": 3.0,
+    "motion": "left10",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 1.6500000000000001,
+    "speed": 5.0,
+    "gap": 11.0,
+    "motion": "left10",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 0.75,
+    "speed": 0.0,
+    "gap": 7.0,
+    "motion": "right10",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 2.1,
+    "speed": 1.5,
+    "gap": 4.5,
+    "motion": "right10",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 0.9,
+    "speed": 3.0,
+    "gap": 3.0,
+    "motion": "right10",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 2.0,
+    "speed": 4.0,
+    "gap": 11.0,
+    "motion": "right10",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 1.8,
+    "speed": 5.0,
+    "gap": 7.0,
+    "motion": "right10",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 0.55,
+    "speed": 0.0,
+    "gap": 4.5,
+    "motion": "accelerate",
+    "rerun_of": null
+  },
+  {
+    "source": "route3",
+    "anchor": 1.7,
+    "speed": 1.5,
+    "gap": 3.0,
+    "motion": "accelerate",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 0.8,
+    "speed": 3.0,
+    "gap": 11.0,
+    "motion": "accelerate",
+    "rerun_of": null
+  },
+  {
+    "source": "route1",
+    "anchor": 2.15,
+    "speed": 4.0,
+    "gap": 7.0,
+    "motion": "accelerate",
+    "rerun_of": null
+  }
+]

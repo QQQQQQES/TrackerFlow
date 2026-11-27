@@ -1,0 +1,9 @@
+{
+  "body_radius_m": 0.25,
+  "clearance_margin_m": 0.2,
+  "collision_check_radius_m": 0.45,
+  "height_agl_m": 1.5,
+  "allowed_missing_sampled_frames_per_window": 1,
+  "visual_position_mask_on_missing": false,
+  "offline_braking_distance_hard_filter": false
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+.env
+.env.*
+assets/*
+!assets/README.md
+outputs/
+dist/
+build/

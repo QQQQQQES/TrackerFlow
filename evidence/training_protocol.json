@@ -1,0 +1,31 @@
+{
+  "parent": "workspace://runs/marker_bulk_student_command_test/training/trained_delta.pt",
+  "seed": 271127,
+  "train_windows": [
+    "window_002",
+    "window_003",
+    "window_006",
+    "window_008",
+    "window_009",
+    "window_012",
+    "window_013",
+    "window_015",
+    "window_016",
+    "window_019",
+    "window_022",
+    "window_023"
+  ],
+  "validation_windows": [
+    "window_004",
+    "window_007",
+    "window_010",
+    "window_017",
+    "window_021"
+  ],
+  "source_split": "route1 train; route3 validation; no independent offline test",
+  "history_span_s": 0.4,
+  "target_source": "causal truth",
+  "teacher_future_known": true,
+  "steps": 200,
+  "lr": 1e-05
+}

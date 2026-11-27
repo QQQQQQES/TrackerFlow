@@ -1,0 +1,26 @@
+{
+  "before": {
+    "train": {
+      "mean_position_m": 0.8631775379180908,
+      "prefix_acceleration_error": 0.826316237449646
+    },
+    "validation": {
+      "mean_position_m": 0.804084300994873,
+      "prefix_acceleration_error": 1.1158968210220337
+    }
+  },
+  "last": {
+    "train": {
+      "mean_position_m": 0.6424053907394409,
+      "prefix_acceleration_error": 0.5744902491569519
+    },
+    "validation": {
+      "mean_position_m": 0.7592265009880066,
+      "prefix_acceleration_error": 0.8810350894927979
+    }
+  },
+  "best_validation_score": 0.8473300099372864,
+  "optimizer_steps": 200,
+  "training_eligible_windows": 12,
+  "validation_windows": 5
+}

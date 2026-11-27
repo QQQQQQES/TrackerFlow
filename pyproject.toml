@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trackerflow"
+version = "0.1.0"
+description = "Target-conditioned FlowPilot simulation research snapshot"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.4",
+  "numpy>=1.24,<2.3",
+  "scipy>=1.10",
+  "einops>=0.7",
+  "opencv-python>=4.8",
+  "ruamel.yaml>=0.17",
+  "matplotlib>=3.7",
+  "huggingface-hub>=0.24",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["trackflow*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
