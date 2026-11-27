@@ -10,3 +10,5 @@ assets/*
 outputs/
 dist/
 build/
+
+*.log
