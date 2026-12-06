@@ -1,164 +1,199 @@
-# TrackerFlow
+# TrackFlow-Amodal v6
 
-基于 FlowPilot Phase 2 的目标条件无人机跟随研究。当前输入为深度图、自机状态和目标真值历史，输出 1.6 秒 Bernstein 位置轨迹。项目包含离线教师、RGB-D 采集、学生续训、推理和独立 Unity／SO3 仿真。
+**面向丛林动态目标跟随的端到端因果深度 + 局部 BEV + 联合流匹配规划器**
 
-## 一分钟仿真
+`v6` 分支整理了最新的 **TrackFlow-Amodal v6**（`TrackFlowAmodal_v6_FastRAM_LocalBEV0p8s_TruthPrompt`）完整代码与仿真环境，包含：
 
-[观看完整 60 秒 RGB-D 视频](media/forest_follow_60s.mp4)
+- **数据集采集**：原生 Unity 森林仿真 + 100 Hz SO3 四旋翼动力学 + ROS-free CMPCC 专家采集、14 面 Safe Flight Corridor (SFC) 多胞体预计算、以及 `/dev/shm` FastRAM 缓存构建
+- **模型训练**：21.86M 参数深度-only 端到端策略（6×10 MinPool 深度几何 + 0.8 s 因果局部 BEV 障碍物编码 + 21-token 联合 Ego/Target Flow Matching DiT + 13 面凸包有界 Bernstein 动力学投影）
+- **闭环推理与 DAgger**：25 Hz 原生 Unity 闭环推理评测（2 步 Euler 推理 ~13.7 ms）、视频/轨迹录制与 Student-in-the-Loop DAgger 恢复数据采集
+- **完整仿真环境**：Unity 桥接源码（C#）、SO3 动力学 C++ 源码（含二次空气阻力前馈）、ROS-free CMPCC C++ 求解器源码（含 OSQP），以及托管在 GitHub Releases 的 Unity Linux 森林仿真器与最新 v6 权重
 
-<video src="media/forest_follow_60s.mp4" controls width="900"></video>
+![TrackFlow-Amodal Architecture](media/TrackFlow_Amodal_v5_CVPR_Arch_ZH.png)
 
-![一分钟轨迹、速度和距离](media/forest_follow_60s_curves.png)
+---
 
-2026-11-27 记录使用当前学生权重。目标沿已检查的森林步行路线随机变速、停顿和折返，输入使用当前和过去的目标真值。相机跟随机身姿态，位置参考在 SO3／电机动力学中执行。图像和动力学同步推进，推理延迟尚未计入仿真时间。
+## 目录结构
 
-| 本次记录 | 数值 |
+```text
+.
+├── trackflow/                     # TrackFlow-Amodal v6 核心模型、损失、动力学与数据缓存
+│   ├── amodal_model.py            #   深度+Prompt ResNet18 + 0.8s Local BEV + Joint Flow DiT
+│   ├── amodal_losses.py           #   Rectified Flow + 14-face SFC + Clearance Aux + Heatmap 损失
+│   ├── bernstein_dynamics.py      #   C1/C2 有界 Bernstein 头（13 面凸包精确加速度/角速度投影）
+│   ├── local_bev.py               #   0.8s 严格因果机载局部 BEV 障碍栅格与 2x2 valid-MinPool
+│   └── fast_cache_dataset.py      #   /dev/shm memmap 高速数据集与 GPU HFlip/噪声/时延抖动增强
+├── scripts/                       # 顶层入口脚本
+│   ├── build_all.sh               #   一键编译 SO3 动力学驱动 + ROS-free CMPCC 求解器
+│   ├── download_sim_assets.sh     #   一键从 GitHub Releases 下载 Unity 仿真器与 v6 权重
+│   ├── run_unity_sim.sh           #   统一 Unity 仿真启动器（专家采集 / 闭环评测 / DAgger）
+│   ├── build_fast_cache.py        #   构建 /dev/shm FastRAM 训练缓存（135x240 深度 + BEV + SFC）
+│   └── train_trackflow_amodal.py  #   TrackFlow-Amodal v6 训练入口（bf16 + EMA + DAgger 过采样）
+├── collector/                     # 数据采集、SFC 预计算、DAgger 与 Unity 闭环推理栈
+│   ├── episodes.py                #   CMPCC 专家教师轨迹采集（自动打包 episode.h5）
+│   ├── dagger_collect.py          #   Student-in-the-Loop DAgger 危险接管恢复采集
+│   ├── infer_unity.py             #   纯端到端闭环 Unity 推理评测与指标/视频记录
+│   ├── precompute_sfc_corridors.py#   14 面 Safe Flight Corridor 离线预计算
+│   ├── pack_episode.py            #   HDF5 episode.h5 打包器
+│   ├── dataset.py                 #   直接读取 episode.h5 的 PyTorch Dataset
+│   ├── render_preview_video.py    #   多视图评测视频渲染
+│   └── ...                        #   CMPCC 教师、Unity 文件 IPC、视觉遮挡与控制辅助模块
+├── simulation/                    # 完整仿真环境源码与轻量地图资产
+│   ├── assets/                    #   train_field.npz (6 MB 精确物理净空场), course_candidates.json, tag17.png
+│   ├── unity_bridge/              #   AuthorAutoCollect.cs (Unity 同步 RGB-D/几何/射线桥接)
+│   ├── so3_dynamics/              #   100 Hz SO3 动力学驱动源码（含二次阻力前馈 + YOPO 动力学）
+│   └── cmpcc_solver/              #   ROS-free CMPCC v3 求解器源码 + 随库 OSQP C 源码
+├── configs/                       # v6 参考训练配置与验证指标
+├── docs/                          # 架构、全流程与仿真环境详细文档
+├── media/                         # 架构图（中/英文）
+└── tests/                         # 模型、BEV、动力学与 C++ 后端自动化冒烟测试
+```
+
+---
+
+## 快速开始
+
+### 1. 环境安装
+
+建议在 Linux + CUDA GPU（如 RTX 4070 12 GB）环境下使用 Python 3.8–3.12：
+
+```bash
+git clone -b v6 https://github.com/QQQQQQES/TrackerFlow.git
+cd TrackerFlow
+
+# 系统编译与无头渲染依赖（无需 ROS！）
+sudo apt-get update
+sudo apt-get install -y g++ cmake libeigen3-dev libyaml-cpp-dev xvfb ffmpeg libvulkan1
+
+# Python 依赖
+pip install -r requirements.txt
+pip install -e '.[dev]'
+```
+
+### 2. 编译 C++ 仿真后端（SO3 动力学 + ROS-free CMPCC 求解器）
+
+```bash
+bash scripts/build_all.sh
+```
+
+编译产物位于 `assets/bin/dynamics_driver` 与 `assets/bin/cmpcc_finite_solver`。无需安装 ROS Noetic。
+
+### 3. 下载 Unity 森林仿真器与最新 v6 权重（GitHub Releases）
+
+由于 Unity 森林场景包（`sharedassets0.assets.resS` 477 MB、`environment.ply` 119 MB）和 v6 checkpoint（`best.pt` 334 MB）超过 GitHub 单文件 100 MB 限制，已打包托管在当前仓库的 GitHub Releases（Tag `v6.0.0`）：
+
+```bash
+bash scripts/download_sim_assets.sh
+```
+
+脚本会自动校验 SHA-256 并准备：
+- Unity Linux 森林仿真器：`assets/unity/player/Tracker.x86_64`
+- TrackFlow-Amodal v6 权重：`assets/weights/v6_best.pt`
+
+---
+
+## 全流程使用指南
+
+### 阶段 1：专家数据集采集（Unity + 100 Hz SO3 + CMPCC）
+
+```bash
+bash scripts/run_unity_sim.sh --fixed-rho \
+  --episodes 30 --seed 2026
+```
+
+每个成功回合自动打包为 `outputs/unity_runs/<run_id>/episodes/ep_XXXX/episode.h5` 与 `trace.npz`。
+
+### 阶段 2：14 面 SFC 安全走廊预计算
+
+```bash
+python3 collector/precompute_sfc_corridors.py \
+  --runs-dir outputs/unity_runs/<run_id> \
+  --map-file simulation/assets/train_field.npz
+```
+
+### 阶段 3：构建 `/dev/shm` FastRAM 训练缓存
+
+预计算 2×2 有效 MinPool `135×240` 深度图、0.8 s 因果局部 BEV 栅格（`3×32×32`）、真值/HOG Prompt 与 SFC 多胞体约束：
+
+```bash
+# 先写入包含各采集目录路径的 manifest 文件（每行一个路径）
+python3 scripts/build_fast_cache.py \
+  --runs-manifest /path/to/expert_runs.txt \
+  --dagger-manifest /path/to/dagger_runs.txt \
+  --out-dir /dev/shm/trackflow_fast_cache \
+  --bev-window-s 0.8 \
+  --workers 8
+```
+
+### 阶段 4：训练 TrackFlow-Amodal v6
+
+```bash
+python3 scripts/train_trackflow_amodal.py \
+  --fast-cache /dev/shm/trackflow_fast_cache \
+  --use-bev \
+  --prompt-source truth \
+  --delay-jitter \
+  --dagger-repeat 2 \
+  --epochs 18 \
+  --batch-size 16 \
+  --grad-accum 2 \
+  --lr 4e-4 \
+  --val-every 3 \
+  --sample-steps 2 \
+  --out-dir outputs/amodal_v6_run1
+```
+
+> 也支持直接读取原始 `episode.h5` 训练（不传 `--fast-cache`，传入 `--data-dirs` 或 `--runs-manifest`）。
+
+### 阶段 5：Unity 闭环推理评测与视频录制
+
+```bash
+bash scripts/run_unity_sim.sh --infer-unity \
+  --checkpoint assets/weights/v6_best.pt \
+  --episodes 8 \
+  --seed 20261206 \
+  --replan-ms 40 \
+  --steps 2 \
+  --pure-e2e \
+  --gt-prompt \
+  --render-video
+```
+
+### 阶段 6：Student-in-the-Loop DAgger 采集
+
+学生在 Unity 中以 25 Hz 自主飞行；当接近树干（`clr < 0.82 m`）、跟随距离越界或目标丢失风险出现时，CMPCC 专家即时接管示范安全恢复，仅保留物理验证通过的恢复锚点：
+
+```bash
+bash scripts/run_unity_sim.sh --dagger --fixed-rho \
+  --checkpoint assets/weights/v6_best.pt \
+  --episodes 20 \
+  --seed 20261206
+```
+
+---
+
+## v6 参考训练与推理指标
+
+来自 `configs/v6_train_config.json`（`amodal_v6_bev_truth_run1`，RTX 4070 12 GB，bf16）：
+
+| 指标 | 数值 |
 |---|---:|
-| 视频长度 | 60 秒 |
-| 飞机峰值水平速度 | 5.05 m/s |
-| 水平距离中位数 | 3.09 m |
-| 最小水平距离 | 0.21 m |
-| 首次高度偏低事件 | 5.52 s |
-| 首次静态净空余量侵入 | 8.76 s |
-| 机身包络相交检查记录 | 52.44 s |
-| 中位推理耗时 | 73.9 ms |
+| 模型参数量 | 21.86 M |
+| 输入分辨率 | `135 × 240` MinPool 深度 + `3 × 32 × 32` (0.8 s Local BEV) |
+| 训练数据规模 | 93 专家回合 + 95×2 DAgger 回合（14,717 anchors） |
+| 验证数据规模 | 33 回合（2,329 anchors） |
+| 峰值显存占用 | 1,285 MB |
+| 最佳验证 Ego ADE | 0.090 m |
+| 最佳验证 SFC 违约损失 | 0.0028 |
+| 动力学凸包违约率（加速度 / 偏航角速度） | 0.0% / 0.0% |
+| Unity 闭环平均推理耗时（2 步 Euler） | ~13.7 ms（25 Hz 实时余量充足） |
 
-这条视频运行时使用事件记录模式，碰撞、净空和高度事件继续写入日志。它展示了连续追赶能力，也暴露了高度下降、折返近距交会和障碍余量问题。数值来自 [原始报告](evidence/demo_60s.json) 和 [100 Hz 状态记录](evidence/demo_60s_trace.json)。当前结果尚未通过安全跟随验收。
+---
 
-## 当前模型
+## 自动化验证
 
-~~~mermaid
-flowchart LR
-  D[当前深度 160×96] --> W[冻结 Wan 编码器]
-  W --> V[视频专家]
-  S[25维自机与目标条件] --> A[动作专家]
-  H[过去0.4秒的9个目标状态] --> M[目标历史MLP]
-  E[实际与参考状态的9维偏差] --> M
-  M --> A
-  V <--> J[12层MoT联合交互]
-  A <--> J
-  J --> F[6步流匹配推理]
-  F --> P[5个自由控制点]
-  P --> B[加上PVA确定的3点]
-  B --> T[1.6秒7阶Bernstein轨迹]
-~~~
+```bash
+pytest -q tests/test_v6_smoke.py
+```
 
-推理更新未来视频潜变量，通过隐空间交互指导动作。当前规划器使用单张深度图；采集的 RGB、目标真值及其时间戳同时保存在数据中。当前版本没有目标位置回归损失。偏航在仿真中由目标方位单独生成。
-
-## 安装
-
-建议使用独立的 Python 环境。GPU 测试环境是 Linux、Python 3.12、PyTorch 2.4 和 RTX 4070。
-
-~~~bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e '.[test]'
-sudo apt-get install g++ libeigen3-dev libboost-dev mono-mcs xvfb ffmpeg libvulkan1
-~~~
-
-源码保留 FlowPilot 的网络、调度器和 Wan 实现，版本与归属见 [第三方说明](THIRD_PARTY.md)。上游大权重、Unity 场景和点云放在 Git 忽略的 assets 目录。仓库自带的 `weights/student.pt` 是学生增量，单独不能推理：还需要 Phase 2 底座与 Wan VAE，即 `assets/weights/phase2.pt` 和 `assets/weights/Wan2.2_VAE.pth`。缺失时入口会明确报错，而不是退回旧工作区。
-
-已有原始工作区时，直接导入外部资源并编译本项目后端：
-
-~~~bash
-python -m tools.import_assets --workspace /path/to/TrackFlow
-python -m tools.build_dynamics
-python -m tools.build_capture
-~~~
-
-不依赖旧工作区目录结构时，可以逐项指定：
-
-~~~bash
-python -m tools.import_assets \
-  --phase2 /path/to/ckpt_final.pt \
-  --vae /path/to/Wan2.2_VAE.pth \
-  --parent /path/to/trained_delta.pt \
-  --dataset /path/to/pilot17 \
-  --unity-player /path/to/Tracker-player \
-  --map /path/to/environment.ply
-python -m tools.build_dynamics
-~~~
-
-从上游下载 FP／Wan 权重：
-
-~~~bash
-python -m tools.import_assets --download-weights --unity-player /path/to/Tracker-player --map /path/to/environment.ply
-python -m tools.build_dynamics
-python -m tools.build_capture
-~~~
-
-Unity 导入器要求与本项目桥接器兼容的 Tracker player，其中的采集组件调用 AuthorAutoCollect.Install。场景构建版本和本地导入流程见 [仿真说明](docs/simulation.md)。安装系统依赖和下载权重需要网络，Unity 场景资源由使用者提供。重新编译 `simulation/UnityCapture.cs` 需要 `mono-mcs`；不重新编译时，导入的 player 仍可用于推理和仿真。
-
-## 四个入口
-
-**单样本推理**
-
-~~~bash
-python -m tools.infer --sample examples/pilot/window_009   --output outputs/inference --device cuda
-~~~
-
-**离线采集**
-
-~~~bash
-python -m tools.collect --limit 4 --output outputs/collection --xvfb Xvfb
-~~~
-
-该入口复用两段已有动力学记录中的实际状态，按计划重新计算教师轨迹，执行后渲染 17 对 RGB-D。随库的 planned_cases.json 包含 24 个候选，失败保留。它是受限的采集入口，空间覆盖范围见 [数据契约](docs/data.md)。
-
-**训练**
-
-~~~bash
-python -m tools.train --dataset examples/pilot --output outputs/train_smoke   --steps 1 --device cuda
-~~~
-
-仓库自带一条训练来源样本和一条验证来源样本，用于验证端到端训练读取。完整 17 条数据导入后，可重做这次 200 步小批试训：
-
-~~~bash
-python -m tools.train --dataset assets/datasets/pilot17   --parent assets/weights/training_parent.pt   --output outputs/train_200 --steps 200 --device cuda
-~~~
-
-训练从现有学生权重续训，冻结视频专家与 Wan，更新目标编码、状态编码、动作解码器及最后一层动作块。目标历史覆盖 0.4 秒。12 条窗口用于训练，5 条按来源组留作验证；这批没有独立离线测试集。[训练记录](evidence/training_protocol.json)
-
-**闭环仿真**
-
-~~~bash
-python -m tools.simulate --output outputs/closed_loop   --duration 60 --xvfb Xvfb
-~~~
-
-默认遇到高度、净空或近距事件会终止该次测试。复现视频中的完整事件记录模式：
-
-~~~bash
-python -m tools.simulate --output outputs/demo_60s   --duration 60 --events-only --xvfb Xvfb
-~~~
-
-输出视频位于 outputs/demo_60s/student/random60/full.mp4。目标使用真值输入，人物图像没有附加标记；该入口独立启动自己的 Unity 和动力学进程。没有安装 Xvfb 时，把 `--xvfb Xvfb` 换成 `--display :0`，或直接使用当前 `DISPLAY`。
-
-## 已验证范围
-
-本次导出在独立目录中做了以下检查，详细命令和结果见 [验证记录](docs/verification.md)：
-
-- 7 个数据／几何契约单元测试通过；
-- `tools.infer` 在 GPU 上完成单样本 6 步推理，输出 8×3 控制点；
-- `tools.train` 用两条示例窗口完成 1 步续训，冻结 VAE／视频专家；
-- `tools.build_dynamics` 从源码重编译 SO3／电机驱动；
-- `tools.collect` 跑 3 个计划，`window_002` 生成可通过 17 帧契约加载的 clip；前两个计划按原记录不可行；
-- `tools.simulate` 完成 1.2 秒闭环回放并写出视频，平均跟踪误差 0.013 m；
-- 一分钟视频为 60.000 秒、960×310、H.264，SHA-256 与原始记录一致。
-
-未在此环境验证：200 步试训的完整复现、`UnityCapture.cs` 重编译（缺少 `mono-mcs`）、真实硬件实时性、跨地图泛化。当前一分钟结果的碰撞／高度事件仍是已知限制。
-
-## 仓库布局
-
-~~~
-trackflow/        模型扩展、推理、教师、几何和数据契约
-tools/            采集、训练、推理、仿真、资源导入与构建
-simulation/       Unity桥接C#与SO3动力学驱动
-vendor/           固定版本FlowPilot和最小YOPO动力学源码
-weights/          当前学生权重与归一化统计
-examples/         两条完整示例、已记录自机状态与人物步行路线
-evidence/         训练、时延和一分钟实验报告
-media/            一分钟视频与结果图
-docs/             架构、数据与仿真说明
-~~~
-
-[架构与训练边界](docs/architecture.md) · [数据字段与掩码](docs/data.md) · [仿真与资源](docs/simulation.md) · [验证记录](docs/verification.md)
+更多说明见：[架构说明](docs/architecture.md) · [全流程文档](docs/pipeline.md) · [仿真与资产说明](docs/simulation.md)

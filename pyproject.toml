@@ -1,28 +1,28 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "trackerflow"
-version = "0.1.0"
-description = "Target-conditioned FlowPilot simulation research snapshot"
-requires-python = ">=3.10"
+name = "trackflow-amodal"
+version = "6.0.0"
+description = "TrackFlow-Amodal v6: End-to-End Depth + Local BEV Flow Matching Planner for Agile UAV Target Tracking"
+readme = "README.md"
+requires-python = ">=3.8"
 dependencies = [
-  "torch>=2.4",
-  "numpy>=1.24,<2.3",
-  "scipy>=1.10",
-  "einops>=0.7",
-  "opencv-python>=4.8",
-  "ruamel.yaml>=0.17",
-  "matplotlib>=3.7",
-  "huggingface-hub>=0.24",
+    "torch>=2.1",
+    "torchvision>=0.16",
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "opencv-python>=4.8",
+    "h5py>=3.8",
+    "PyYAML>=6.0",
+    "Pillow>=9.5",
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7"]
+dev = [
+    "pytest>=7.0",
+]
 
 [tool.setuptools.packages.find]
-include = ["trackflow*"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+include = ["trackflow*", "collector*"]

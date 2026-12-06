@@ -1,0 +1,38 @@
+[
+  {
+    "origin_xy": [
+      41.39999999999999,
+      -136.0
+    ],
+    "heading_rad": 1.361356816555577,
+    "min_survey_clearance_center_m": 1.1229290962219238,
+    "terrain_range_m": 0.18257087044058218
+  },
+  {
+    "origin_xy": [
+      38.99999999999999,
+      -123.0
+    ],
+    "heading_rad": 1.361356816555577,
+    "min_survey_clearance_center_m": 1.0533084869384766,
+    "terrain_range_m": 0.3150196930087738
+  },
+  {
+    "origin_xy": [
+      29.399999999999995,
+      -59.0
+    ],
+    "heading_rad": 1.1344640137963142,
+    "min_survey_clearance_center_m": 1.04825758934021,
+    "terrain_range_m": 0.638642509954176
+  },
+  {
+    "origin_xy": [
+      7.8,
+      -93.0
+    ],
+    "heading_rad": 1.361356816555577,
+    "min_survey_clearance_center_m": 0.9675562381744385,
+    "terrain_range_m": 0.7926992306839958
+  }
+]

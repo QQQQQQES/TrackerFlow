@@ -1,14 +1,21 @@
+# Python
 __pycache__/
-*.pyc
-.pytest_cache/
+*.py[cod]
 *.egg-info/
+.pytest_cache/
 .venv/
-.env
-.env.*
-assets/*
-!assets/README.md
-outputs/
-dist/
-build/
+venv/
 
+# Large downloaded/built assets (fetched via scripts/download_sim_assets.sh or built via scripts/build_all.sh)
+/assets/
+/outputs/
+*.pt
+*.pth
+*.h5
+*.npz
+!simulation/assets/train_field.npz
+*.dat
+*.mp4
 *.log
+*.tmp
+.DS_Store
